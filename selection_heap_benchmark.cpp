@@ -14,15 +14,11 @@
 using namespace std;
 using namespace std::chrono;
 
-// Структура для подсчета операций (сравнения и перестановки)
 struct OperationStats {
     unsigned long long comparisons = 0;
     unsigned long long swaps = 0;
 };
 
-// ============================================================================
-// 1. СОРТИРОВКА ВЫБОРОМ (SELECTION SORT)
-// ============================================================================
 void selection_sort(int* a, int n) {
     for (int i = 0; i < n - 1; ++i) {
         int min_idx = i;
@@ -53,9 +49,6 @@ void selection_sort_counted(int* a, int n, OperationStats& stats) {
     }
 }
 
-// ============================================================================
-// 2. ПИРАМИДАЛЬНАЯ СОРТИРОВКА (HEAP SORT)
-// ============================================================================
 void heapify(int* a, int n, int i) {
     int largest = i;
     int left = 2 * i + 1;
@@ -118,17 +111,11 @@ void heap_sort_counted(int* a, int n, OperationStats& stats) {
     }
 }
 
-// ============================================================================
-// 3. ВСТРОЕННАЯ СОРТИРОВКА STL
-// ============================================================================
 void stl_heap_sort(int* a, int n) {
     std::make_heap(a, a + n);
     std::sort_heap(a, a + n);
 }
 
-// ============================================================================
-// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
-// ============================================================================
 void generate_random(vector<int>& v, mt19937& rng) {
     uniform_int_distribution<int> dist(-1000000, 1000000);
     for (auto& x : v) x = dist(rng);
@@ -143,13 +130,12 @@ void generate_reversed(vector<int>& v) {
     for (int i = 0; i < n; ++i) v[i] = n - i;
 }
 
-// Форматирование чисел с запятой, чтобы Excel не превращал числа в даты ("янв", "май")
 string to_excel_num(double val, int precision = 3) {
     stringstream ss;
     ss << fixed << setprecision(precision) << val;
     string s = ss.str();
     for (char& c : s) {
-        if (c == '.') c = ','; // точка заменяется на запятую для русской версии Excel
+        if (c == '.') c = ','; 
     }
     return s;
 }
@@ -158,13 +144,11 @@ int main() {
     setlocale(LC_ALL, ""); 
 
 
-    // Размеры из Таблицы 1 ТЗ
     const vector<int> SIZES = { 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000 };
 
     string out_path = "D:/C++/results_selection_vs_heap.csv";
     ofstream csv(out_path);
     if (!csv.is_open()) {
-        // Если файл открыт в Excel, Excel блокирует запись. Пишем во второй файл:
         out_path = "D:/C++/results_selection_vs_heap_clean.csv";
         csv.open(out_path);
         if (!csv.is_open()) {
@@ -173,10 +157,9 @@ int main() {
         }
     }
 
-    // Запись UTF-8 BOM (Byte Order Mark), чтобы Excel на русском открывал текст без кракозябр
+
     csv << "\xEF\xBB\xBF";
 
-    // Заголовки CSV (разделитель точка с запятой)
     csv << "Тип данных;Размер (N);Число тестов;Selection Sort (мкс);Heap Sort (мкс);STL Heap (мкс);"
         << "Сравнения Selection;Обмены Selection;Сравнения Heap;Обмены Heap\n";
 
@@ -231,7 +214,6 @@ int main() {
                 time_stl += duration<double, micro>(t6 - t5).count();
             }
 
-            // Контрольный подсчет операций
             a_sel = orig;
             a_heap = orig;
             selection_sort_counted(a_sel.data(), n, ops_sel);
@@ -241,7 +223,6 @@ int main() {
             double avg_heap = time_heap / runs;
             double avg_stl = time_stl / runs;
 
-            // Запись в CSV: числа записываются с запятой, чтобы Excel не превращал их в даты
             csv << ru_type << ";" << n << ";" << runs << ";"
                 << to_excel_num(avg_sel, 2) << ";"
                 << to_excel_num(avg_heap, 2) << ";"
